@@ -1,0 +1,14 @@
+{
+  "name": "pr-assets-oss",
+  "private": true,
+  "type": "module",
+  "description": "Screenshots and other evidence that AI agents upload for pull requests in RIVI Software's open-source repositories.",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node --test scripts/*.test.ts",
+    "cleanup": "node scripts/cleanup.ts",
+    "upload": "node scripts/pr-assets.ts"
+  }
+}

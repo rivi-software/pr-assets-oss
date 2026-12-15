@@ -1,0 +1,45 @@
+name: cleanup
+
+# Weekly, removes the assets no pull request needs any more, for every source repository under
+# assets/, from main and its history (scripts/cleanup.ts). It only lists them until the repository
+# variable PR_ASSETS_CLEANUP_APPLY is `true`. GITHUB_TOKEN pushes here and reads the source
+# repositories' pull requests, which it can while they are public; a repository it cannot read
+# keeps all its assets.
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cleanup
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # the force-push of the rewritten main
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            package.json
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Clean up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ASSETS_REPO: ${{ github.repository }}
+          APPLY: ${{ vars.PR_ASSETS_CLEANUP_APPLY == 'true' && '--apply' || '' }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/cleanup.ts $APPLY
